@@ -1,6 +1,8 @@
 package com.example.iqtest
 
 import android.os.Bundle
+import android.util.Log
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -44,6 +47,7 @@ import com.example.iqtest.components.QuestionComponent
 import com.example.iqtest.ui.theme.GaMaami
 import com.example.iqtest.ui.theme.IQTestTheme
 import com.example.iqtest.ui.theme.IrishGrover
+import fetchData
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -91,6 +95,7 @@ fun NavigatorSetup(modifier: Modifier = Modifier) {
 }
 @Composable
 fun LandingPage(name: String, modifier: Modifier = Modifier, navControl: NavController) {
+    val scope = rememberCoroutineScope()
     Box(modifier = Modifier
         .fillMaxSize()
         .background(
@@ -113,6 +118,14 @@ fun LandingPage(name: String, modifier: Modifier = Modifier, navControl: NavCont
             Spacer(modifier = Modifier.size(5.dp))
             Button(onClick = {navControl.navigate("test")}, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = Color(0xFEEEAEAE)
             )) { Text(text = "Begin Test") }
+            Spacer(modifier = Modifier.size(5.dp))
+            Button(onClick = {
+                scope.launch {
+                    val data = fetchData("https://fake-json-api.mock.beeceptor.com/users")
+                    android.util.Log.d("IQTest", "data=${data?.take(200)}")
+                }
+            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = Color(0xFEEEAEAE)
+            )) { Text(text = "Fetch Data") }
         }
     }
 }
